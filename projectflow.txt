@@ -1,0 +1,9 @@
+create  a git repo and clone it
+add src folder along with all the components(run them individually)
+add data, models,reports directories to .gitignore file
+
+
+setting up a dvc pipeline
+create dvc.yaml file and add it to stages 
+dvc init then do "dvc repro" to test the pipeline automation 
+now git add, commit and push

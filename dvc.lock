@@ -1,0 +1,123 @@
+schema: '2.0'
+stages:
+  data_ingestion:
+    cmd: python src/data_ingestion.py
+    deps:
+    - path: experiments/spam.csv
+      hash: md5
+      md5: f10885f3e274a202196a88cb8bb3e15e
+      size: 499322
+    - path: src/data_ingestion.py
+      hash: md5
+      md5: 632987b6a550dc8f60f5c00fb9240ad2
+      size: 3015
+    params:
+      params.yaml:
+        data_ingestion:
+          test_size: 0.2
+    outs:
+    - path: ./data/raw/test.csv
+      hash: md5
+      md5: e656440aaeae44ffb3aa5b6ab4b0d781
+      size: 95062
+    - path: ./data/raw/train.csv
+      hash: md5
+      md5: 5834df7d942ee44b5356aa91ca78f130
+      size: 384210
+  data_preprocessing:
+    cmd: python src/data_preproceessing.py
+    deps:
+    - path: ./data/raw/test.csv
+      hash: md5
+      md5: e656440aaeae44ffb3aa5b6ab4b0d781
+      size: 95062
+    - path: ./data/raw/train.csv
+      hash: md5
+      md5: 5834df7d942ee44b5356aa91ca78f130
+      size: 384210
+    - path: src/data_preproceessing.py
+      hash: md5
+      md5: 158130fa3ada2ed96ada460b539d42e9
+      size: 3864
+    outs:
+    - path: ./data/interim/test_processed.csv
+      hash: md5
+      md5: 4c17d09b9c9fe06685ec8720fa423366
+      size: 54054
+    - path: ./data/interim/train_processed.csv
+      hash: md5
+      md5: cdd642c8ff9ce06f5443d65c4560778d
+      size: 200764
+  feature_engineering:
+    cmd: python src/feature_engineering.py
+    deps:
+    - path: ./data/interim/test_processed.csv
+      hash: md5
+      md5: 4c17d09b9c9fe06685ec8720fa423366
+      size: 54054
+    - path: ./data/interim/train_processed.csv
+      hash: md5
+      md5: cdd642c8ff9ce06f5443d65c4560778d
+      size: 200764
+    - path: src/feature_engineering.py
+      hash: md5
+      md5: d64920f90c073ac200cfa1388b790cbe
+      size: 3805
+    params:
+      params.yaml:
+        feature_engineering:
+          max_features: 500
+    outs:
+    - path: ./data/processed/test_tfidf.csv
+      hash: md5
+      md5: 6c1e0628692f3fb32f7c8f3eb5342c86
+      size: 2285723
+    - path: ./data/processed/train_tfidf.csv
+      hash: md5
+      md5: e7ef210cebf61ab934f53baf700fe416
+      size: 8624141
+  model_training:
+    cmd: python src/model_training.py
+    deps:
+    - path: ./data/processed/train_tfidf.csv
+      hash: md5
+      md5: e7ef210cebf61ab934f53baf700fe416
+      size: 8624141
+    - path: params.yaml
+      hash: md5
+      md5: 0498ca62155081a4daafcb0069770123
+      size: 230
+    - path: src/model_training.py
+      hash: md5
+      md5: 17ca7834783a6b2822184e114c2d9980
+      size: 4287
+    params:
+      params.yaml:
+        model_building:
+          n_estimators: 50
+          random_state: 2
+    outs:
+    - path: ./models/model.pkl
+      hash: md5
+      md5: d0779ef12f3902599e80497fe7906926
+      size: 3639007
+  model_evaluation:
+    cmd: python src/model_evalution.py
+    deps:
+    - path: ./data/processed/test_tfidf.csv
+      hash: md5
+      md5: 6c1e0628692f3fb32f7c8f3eb5342c86
+      size: 2285723
+    - path: ./models/model.pkl
+      hash: md5
+      md5: d0779ef12f3902599e80497fe7906926
+      size: 3639007
+    - path: src/model_evalution.py
+      hash: md5
+      md5: c3edaf6e739cff2e3fe15d690f90a5eb
+      size: 4503
+    outs:
+    - path: reports/metrics.json
+      hash: md5
+      md5: 54f41045a30108a505871c34bd2275e1
+      size: 126
