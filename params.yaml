@@ -1,0 +1,12 @@
+# Parameters for model building
+model_building:
+  n_estimators: 50
+  random_state: 2
+
+# Parameters for data ingestion
+data_ingestion:
+  test_size: 0.2
+
+# Parameters for feature engineering
+feature_engineering:
+  max_features: 500
